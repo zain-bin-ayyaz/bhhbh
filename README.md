@@ -29,6 +29,7 @@ Each feature is built in its own branch and checked by a teammate before merging
 
 Team : 
 Name         - 	 Role
+
 Zain Ahmed	 -   Team Leader / Product Owner                                                   
 
 Abu Saeed	   -  Scrum Master / Backend Lead

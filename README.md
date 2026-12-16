@@ -32,9 +32,13 @@ Name         - 	 Role
 Zain Ahmed	 -   Team Leader / Product Owner                                                   
 
 Abu Saeed	   -  Scrum Master / Backend Lead
+
 Zahoor Ahmed -  Frontend Developer (Student Module)
+
 M Salman	   -  Frontend Developer (Supervisor / Admin Module)
+
 Awais Ahmed  -	Backend Developer
+
 Mujtaba Ahmed -  QA / Testing Engineer
 
 Software Engineering semester project.

@@ -29,7 +29,8 @@ Each feature is built in its own branch and checked by a teammate before merging
 
 Team : 
 Name         - 	 Role
-Zain Ahmed	 -   Team Leader / Product Owner
+Zain Ahmed	 -   Team Leader / Product Owner                                                   
+
 Abu Saeed	   -  Scrum Master / Backend Lead
 Zahoor Ahmed -  Frontend Developer (Student Module)
 M Salman	   -  Frontend Developer (Supervisor / Admin Module)

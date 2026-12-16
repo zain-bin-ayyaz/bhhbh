@@ -1,0 +1,41 @@
+# One command starts the whole project:   docker compose up --build
+# Then open http://localhost:3000
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fyp_db
+    environment:
+      POSTGRES_USER: fyp
+      POSTGRES_PASSWORD: fyp123
+      POSTGRES_DB: fypconnect
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: fyp_backend
+    environment:
+      PORT: 5000
+      DATABASE_URL: postgres://fyp:fyp123@db:5432/fypconnect
+      JWT_SECRET: fyp-connect-demo-secret
+      MAX_GROUP_SIZE: 3
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: fyp_frontend
+    environment:
+      API_TARGET: http://backend:5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

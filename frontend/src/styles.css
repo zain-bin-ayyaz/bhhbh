@@ -195,6 +195,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft
 .tab.active { background: var(--accent); color: #1E2A30; border-color: var(--accent); }
 .tab-count { margin-left: 6px; opacity: .7; }
 
+/* ---------- modal ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(30, 42, 48, .5);
+  display: grid; place-items: center; z-index: 20; padding: 16px;
+}
+.modal { width: 100%; max-width: 380px; margin: 0; }
+
 /* ---------- auth pages ---------- */
 .auth-page { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
 .auth-page.single { grid-template-columns: 1fr; place-items: center; }

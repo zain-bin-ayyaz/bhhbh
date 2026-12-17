@@ -45,4 +45,23 @@ router.get('/me', requireAuth, wrap(async (req, res) => {
   res.json(publicUser(rows[0]));
 }));
 
+// Any logged-in user can change their own password
+router.put('/password', requireAuth, wrap(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: 'Current and new password are required' });
+  }
+  if (newPassword.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
+
+  const { rows } = await query('SELECT * FROM users WHERE id = $1', [req.user.id]);
+  const user = rows[0];
+  if (!user || !(await bcrypt.compare(currentPassword, user.password_hash))) {
+    return res.status(401).json({ error: 'Current password is wrong' });
+  }
+
+  const hash = await bcrypt.hash(newPassword, 10);
+  await query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, user.id]);
+  res.json({ ok: true });
+}));
+
 module.exports = router;

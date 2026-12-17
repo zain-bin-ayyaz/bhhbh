@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext.jsx';
 import ChangePasswordModal from './ChangePasswordModal.jsx';
 
@@ -8,11 +9,17 @@ const ROLE_LABEL = { student: 'Student', supervisor: 'Supervisor', coordinator: 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
   return (
     <div className="app">
-      <header className="topbar">
+      <motion.header
+        className="topbar"
+        initial={{ y: -16, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="brand">
           <span className="logo">FC</span>
           <span>FYP Connect</span>
@@ -33,9 +40,22 @@ export default function Layout({ children }) {
             Log out
           </button>
         </div>
-      </header>
-      <main className="container">{children}</main>
-      {showPasswordModal && <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />}
+      </motion.header>
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={location.pathname}
+          className="container"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {children}
+        </motion.main>
+      </AnimatePresence>
+      <AnimatePresence>
+        {showPasswordModal && <ChangePasswordModal key="pwd-modal" onClose={() => setShowPasswordModal(false)} />}
+      </AnimatePresence>
     </div>
   );
 }

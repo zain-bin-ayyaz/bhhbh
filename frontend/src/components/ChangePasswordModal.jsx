@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { api } from '../api';
 import { Alert } from './ui.jsx';
 
@@ -31,8 +32,23 @@ export default function ChangePasswordModal({ onClose }) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <form className="modal card" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+    <motion.div
+      className="modal-overlay"
+      onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <motion.form
+        className="modal card"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+        initial={{ opacity: 0, scale: 0.92, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.94, y: 6 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="section-head">
           <h3>Change password</h3>
           <button type="button" className="alert-close" aria-label="Close" onClick={onClose}>
@@ -66,7 +82,7 @@ export default function ChangePasswordModal({ onClose }) {
         <button className="btn btn-primary full" disabled={busy}>
           {busy ? 'Saving...' : 'Save password'}
         </button>
-      </form>
-    </div>
+      </motion.form>
+    </motion.div>
   );
 }

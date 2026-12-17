@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext.jsx';
 import { homeFor } from '../App.jsx';
-import { Alert } from '../components/ui.jsx';
+import { Alert, listContainer, listItem } from '../components/ui.jsx';
 
 const DEMO = [
   ['Student', 'student1@fyp.edu'],
@@ -37,24 +38,30 @@ export default function Login() {
 
   return (
     <div className="auth-page">
-      <div className="auth-hero">
-        <div className="brand big">
+      <motion.div className="auth-hero" variants={listContainer} initial="hidden" animate="show">
+        <motion.div className="brand big" variants={listItem}>
           <span className="logo">FC</span>
           <span>FYP Connect</span>
-        </div>
-        <h1>Find your FYP supervisor, fairly.</h1>
-        <p>
+        </motion.div>
+        <motion.h1 variants={listItem}>Find your FYP supervisor, fairly.</motion.h1>
+        <motion.p variants={listItem}>
           Make a group, pick your top 3 supervisors, and let the system forward your request automatically if
           someone says no.
-        </p>
-        <ul className="hero-points">
-          <li>See every supervisor's research areas and free slots</li>
-          <li>Automatic forwarding to your next choice</li>
-          <li>Coordinator sees all groups on one page</li>
-        </ul>
-      </div>
+        </motion.p>
+        <motion.ul className="hero-points" variants={listContainer}>
+          <motion.li variants={listItem}>See every supervisor's research areas and free slots</motion.li>
+          <motion.li variants={listItem}>Automatic forwarding to your next choice</motion.li>
+          <motion.li variants={listItem}>Coordinator sees all groups on one page</motion.li>
+        </motion.ul>
+      </motion.div>
 
-      <form className="auth-card" onSubmit={submit}>
+      <motion.form
+        className="auth-card"
+        onSubmit={submit}
+        initial={{ opacity: 0, scale: 0.94, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+      >
         <h2>Log in</h2>
         <Alert>{error}</Alert>
         <label>
@@ -65,32 +72,40 @@ export default function Login() {
           Password
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
-        <button className="btn btn-primary full" disabled={busy}>
+        <motion.button
+          className="btn btn-primary full"
+          disabled={busy}
+          whileHover={{ scale: busy ? 1 : 1.02 }}
+          whileTap={{ scale: busy ? 1 : 0.98 }}
+        >
           {busy ? 'Logging in...' : 'Log in'}
-        </button>
+        </motion.button>
         <p className="muted small center">
           New student? <Link to="/register">Create an account</Link>
         </p>
 
         <div className="demo">
           <div className="muted small">Demo accounts (password: password123)</div>
-          <div className="demo-buttons">
+          <motion.div className="demo-buttons" variants={listContainer} initial="hidden" animate="show">
             {DEMO.map(([label, mail]) => (
-              <button
+              <motion.button
                 type="button"
                 key={mail}
                 className="btn btn-light"
+                variants={listItem}
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => {
                   setEmail(mail);
                   setPassword('password123');
                 }}
               >
                 {label}
-              </button>
+              </motion.button>
             ))}
-          </div>
+          </motion.div>
         </div>
-      </form>
+      </motion.form>
     </div>
   );
 }

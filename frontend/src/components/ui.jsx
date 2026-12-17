@@ -1,4 +1,5 @@
 // Small reusable UI pieces used on every dashboard
+import { motion, AnimatePresence } from 'framer-motion';
 
 const STATUS_TEXT = {
   forming: 'Forming',
@@ -11,30 +12,74 @@ const STATUS_TEXT = {
   skipped: 'Skipped',
 };
 
+// Shared motion presets so every list/card animates in the same rhythm
+export const listContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } },
+};
+export const listItem = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } },
+};
+
 export function StatusBadge({ status }) {
-  return <span className={`badge badge-${status}`}>{STATUS_TEXT[status] || status}</span>;
+  return (
+    <motion.span
+      key={status}
+      className={`badge badge-${status}`}
+      initial={{ opacity: 0, scale: 0.75 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {STATUS_TEXT[status] || status}
+    </motion.span>
+  );
 }
 
 export function Alert({ type = 'error', children, onClose }) {
-  if (!children) return null;
   return (
-    <div className={`alert alert-${type}`}>
-      <span>{children}</span>
-      {onClose && (
-        <button className="alert-close" onClick={onClose} aria-label="Close">
-          ×
-        </button>
+    <AnimatePresence>
+      {children && (
+        <motion.div
+          className={`alert alert-${type}`}
+          initial={{ opacity: 0, y: -8, height: 0, marginBottom: 0 }}
+          animate={{ opacity: 1, y: 0, height: 'auto', marginBottom: 16 }}
+          exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <span>{children}</span>
+          {onClose && (
+            <button className="alert-close" onClick={onClose} aria-label="Close">
+              ×
+            </button>
+          )}
+        </motion.div>
       )}
-    </div>
+    </AnimatePresence>
   );
 }
 
 export function StatCard({ label, value, tone }) {
   return (
-    <div className={`stat ${tone ? `stat-${tone}` : ''}`}>
-      <div className="stat-value">{value}</div>
+    <motion.div
+      className={`stat ${tone ? `stat-${tone}` : ''}`}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -4, transition: { duration: 0.18 } }}
+      whileTap={{ scale: 0.98 }}
+    >
+      <motion.div
+        key={value}
+        className="stat-value"
+        initial={{ opacity: 0, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        {value}
+      </motion.div>
       <div className="stat-label">{label}</div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -44,7 +89,12 @@ export function CapacityBar({ taken, capacity }) {
   return (
     <div className="cap">
       <div className="cap-bar">
-        <div className={`cap-fill ${full ? 'full' : ''}`} style={{ width: `${pct}%` }} />
+        <motion.div
+          className={`cap-fill ${full ? 'full' : ''}`}
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        />
       </div>
       <span className="cap-text">
         {taken}/{capacity} {full ? '· Full' : ''}
@@ -56,51 +106,51 @@ export function CapacityBar({ taken, capacity }) {
 export function PreferenceList({ preferences }) {
   if (!preferences?.length) return <p className="muted small">No choices sent yet.</p>;
   return (
-    <ol className="pref-list">
+    <motion.ol className="pref-list" variants={listContainer} initial="hidden" animate="show">
       {preferences.map((p) => (
-        <li key={p.id} className={`pref pref-${p.status}`}>
+        <motion.li key={p.id} className={`pref pref-${p.status}`} variants={listItem}>
           <span className="pref-rank">{p.rank}</span>
           <div className="pref-body">
             <strong>{p.supervisor_name}</strong>
             {p.note && <div className="muted small">{p.note}</div>}
           </div>
           <StatusBadge status={p.status} />
-        </li>
+        </motion.li>
       ))}
-    </ol>
+    </motion.ol>
   );
 }
 
 export function ActivityList({ activity }) {
   if (!activity?.length) return null;
   return (
-    <ul className="activity">
+    <motion.ul className="activity" variants={listContainer} initial="hidden" animate="show">
       {activity.map((a) => (
-        <li key={a.id}>
+        <motion.li key={a.id} variants={listItem}>
           <span className="dot" />
           <div>
             <div>{a.message}</div>
             <div className="muted small">{new Date(a.created_at).toLocaleString()}</div>
           </div>
-        </li>
+        </motion.li>
       ))}
-    </ul>
+    </motion.ul>
   );
 }
 
 export function Members({ members, leaderId }) {
   return (
-    <ul className="members">
+    <motion.ul className="members" variants={listContainer} initial="hidden" animate="show">
       {members.map((m) => (
-        <li key={m.id}>
+        <motion.li key={m.id} variants={listItem}>
           <span className="avatar">{m.name.split(' ').map((x) => x[0]).join('').slice(0, 2)}</span>
           <span>
             {m.name} {m.id === leaderId && <span className="tag">Leader</span>}
             <div className="muted small">{m.roll_no || m.email}</div>
           </span>
-        </li>
+        </motion.li>
       ))}
-    </ul>
+    </motion.ul>
   );
 }
 
@@ -132,9 +182,14 @@ export function MatchBadge({ domain, researchAreas }) {
   if (!tags.length) return null;
   const tone = matched.length === 0 ? 'low' : matched.length === tags.length ? 'high' : 'mid';
   return (
-    <span className={`match match-${tone}`}>
+    <motion.span
+      className={`match match-${tone}`}
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+    >
       Match: {matched.length}/{tags.length} topics
-    </span>
+    </motion.span>
   );
 }
 
@@ -142,13 +197,13 @@ export function TopicTags({ domain, researchAreas }) {
   const { tags, matched } = matchTopics(domain, researchAreas);
   if (!tags.length) return null;
   return (
-    <div className="areas">
+    <motion.div className="areas" variants={listContainer} initial="hidden" animate="show">
       {tags.map((t) => (
-        <span key={t} className={`tag ${matched.includes(t) ? 'tag-match' : ''}`}>
+        <motion.span key={t} className={`tag ${matched.includes(t) ? 'tag-match' : ''}`} variants={listItem}>
           {t}
-        </span>
+        </motion.span>
       ))}
-    </div>
+    </motion.div>
   );
 }
 
@@ -178,7 +233,17 @@ export const isPast = (d) => String(d).slice(0, 10) < new Date().toISOString().s
 const SUB_TEXT = { submitted: 'Waiting for review', approved: 'Approved', changes: 'Needs changes', missing: 'Not submitted', late: 'Late' };
 
 export function SubmissionBadge({ status }) {
-  return <span className={`badge sub-${status}`}>{SUB_TEXT[status]}</span>;
+  return (
+    <motion.span
+      key={status}
+      className={`badge sub-${status}`}
+      initial={{ opacity: 0, scale: 0.75 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {SUB_TEXT[status]}
+    </motion.span>
+  );
 }
 
 export function ProgressBar({ done, total }) {
@@ -186,7 +251,12 @@ export function ProgressBar({ done, total }) {
   return (
     <div className="cap">
       <div className="cap-bar progress">
-        <div className="cap-fill" style={{ width: `${pct}%` }} />
+        <motion.div
+          className="cap-fill"
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        />
       </div>
       <span className="cap-text">
         {done}/{total} milestones · {pct}%

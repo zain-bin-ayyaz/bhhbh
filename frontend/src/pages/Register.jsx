@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Alert } from '../components/ui.jsx';
 
@@ -23,7 +24,13 @@ export default function Register() {
 
   return (
     <div className="auth-page single">
-      <form className="auth-card" onSubmit={submit}>
+      <motion.form
+        className="auth-card"
+        onSubmit={submit}
+        initial={{ opacity: 0, scale: 0.94, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      >
         <h2>Create student account</h2>
         <Alert>{error}</Alert>
         <label>
@@ -42,11 +49,13 @@ export default function Register() {
           Password
           <input type="password" value={form.password} onChange={set('password')} minLength={6} required />
         </label>
-        <button className="btn btn-primary full">Create account</button>
+        <motion.button className="btn btn-primary full" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+          Create account
+        </motion.button>
         <p className="muted small center">
           Already have an account? <Link to="/login">Log in</Link>
         </p>
-      </form>
+      </motion.form>
     </div>
   );
 }
